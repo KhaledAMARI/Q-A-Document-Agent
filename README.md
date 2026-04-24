@@ -1,98 +1,97 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# AI Document Q&A Agent
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+This project implements an intelligent Q&A agent that answers questions over a corpus of Space Exploration documents using RAG (Retrieval-Augmented Generation). It uses NestJS with the Fastify adapter, Vercel AI SDK, Google Gemini models, and Pinecone as the vector database.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 🚀 Setup Instructions
 
-## Description
+1. **Install Dependencies**
+   ```bash
+   pnpm install
+   ```
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+2. **Environment Variables**
+   Create a `.env` file in the root directory based on `.env.example`:
+   ```env
+   GOOGLE_AI_API_KEY=your_gemini_api_key
+   PINECONE_API_KEY=your_pinecone_api_key
+   PINECONE_INDEX=your_pinecone_index_name
+   ```
 
-## Project setup
+3. **Run Ingestion**
+   Ingests 30 Wikipedia articles on Space Exploration, chunks them, generates embeddings, and upserts them to Pinecone.
+   ```bash
+   pnpm run ingest
+   ```
 
-```bash
-$ pnpm install
-```
+4. **Run the Server**
+   ```bash
+   pnpm run start:dev
+   ```
 
-## Compile and run the project
+5. **Run Evaluation**
+   Evaluates the pipeline using LLM-as-judge against 10 test cases.
+   ```bash
+   pnpm run evaluate
+   ```
 
-```bash
-# development
-$ pnpm run start
+---
 
-# watch mode
-$ pnpm run start:dev
+## 🏗️ Architecture Overview
 
-# production mode
-$ pnpm run start:prod
-```
+The system is built on **NestJS** utilizing the **Fastify** adapter for high performance. It follows a modular structure:
 
-## Run tests
+- **Ingestion Pipeline (`IngestionModule`)**:
+  - Scrapes 30 Wikipedia pages using `cheerio`.
+  - Cleans and chunks the text (1000 characters chunk size, 200 overlap).
+  - Uses Google's `gemini-embedding-001` to generate vector representations.
+  - Upserts vectors and metadata into Pinecone.
+  - Includes robust retry logic and pacing to handle Google API Free Tier rate limits (15 RPM).
 
-```bash
-# unit tests
-$ pnpm run test
+- **Chat & Retrieval Pipeline (`ChatModule`)**:
+  - **Memory/Context:** Uses a sliding window (last 10 messages) stored in-memory per session (`SessionStoreService`).
+  - **Query Rewriting:** Uses the LLM to rewrite the user's question into a standalone query based on conversation history before retrieval.
+  - **Vector Search:** Embeds the standalone query and retrieves the top 5 most relevant chunks from Pinecone.
+  - **Generation:** Uses Vercel AI SDK's `streamText` combined with `gemini-flash-latest` to generate an answer grounded in the retrieved context.
+  - **Structured Citations:** Uses `generateObject` with Zod schemas to extract structured citations from the generated response.
 
-# e2e tests
-$ pnpm run test:e2e
+---
 
-# test coverage
-$ pnpm run test:cov
-```
+## 🧠 Technical & Architectural Choices
 
-## Deployment
+### 1. RAG Architecture & Data Design
+- **Chunking Strategy**: Documents are scraped and cleaned, then split using a chunk size of 1000 characters with a 200-character overlap. This size was chosen to provide the LLM with enough continuous context to understand complex topics without exceeding token limits during retrieval. The overlap ensures that critical context isn't lost across paragraph or sentence boundaries.
+- **Namespace/Collection Design**: All documents are stored in a single Pinecone index since the topic (Space Exploration) is cohesive. Vector IDs are generated using a base64 encoding of the source URL combined with the chunk index. This makes it trivial to filter or delete specific documents in the future while preventing ID collisions.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### 2. Prompt Engineering & Reasoning
+The system prompt (located in \`src/prompts/system-prompt.ts\`) is designed with strict boundaries to ensure high-quality RAG outputs:
+- **Role Definition**: Sets the persona as a "highly knowledgeable AI Space Exploration Assistant."
+- **Strict Grounding Guardrails**: Explicitly instructs the model to reply with a standardized refusal ("I'm sorry, but I don't have enough information...") if the answer cannot be found in the provided context. This prevents hallucinations on out-of-scope questions.
+- **Few-Shot Citation Examples**: Provides concrete examples of how to correctly format inline citations (e.g., \`[1][2]\`). This dramatically improves the model's consistency in citing sources compared to zero-shot instructions.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 3. LLM & Embedding Provider: Google Gemini (\`gemini-flash-latest\` & \`gemini-embedding-001\`)
+- **Reasoning**: Gemini provides excellent performance and a generous Free Tier (15 RPM), making it ideal for a zero-cost challenge. \`gemini-flash-latest\` is extremely fast for both generation and query rewriting, which is crucial for a responsive chat UX.
+- **Trade-offs**: The 15 RPM limit requires careful implementation of exponential backoff and pacing, particularly during the \`ingest\` and \`evaluate\` phases where batch requests are common.
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
+### 4. Vector Database: Pinecone
+- **Reasoning**: Pinecone's Serverless tier offers a free, fully-managed vector database that integrates seamlessly with TypeScript. It provides fast similarity search out of the box without the overhead of managing local infrastructure.
+- **Trade-offs**: Network latency for remote DB calls versus a local DB like Chroma.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 5. Framework & SDK: NestJS (Fastify) + Vercel AI SDK
+- **Reasoning**: NestJS enforces a clean, dependency-injected architecture, keeping the codebase organized. Fastify provides higher throughput than Express. The Vercel AI SDK standardizes streaming (\`streamText\`) and structured data generation (\`generateObject\`), abstracting away provider-specific boilerplate.
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
+## 📊 Evaluation Results Analysis
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+The evaluation harness uses LLM-as-a-judge to score answers on **Relevance** (1-5) and **Groundedness** (1-5) and programmatically checks for inline citations.
 
-## Support
+**Summary of Results (`evaluation-results.json`):**
+- **Average Relevance:** 4.6 / 5.0
+- **Average Groundedness:** 4.1 / 5.0
+- **Citation Accuracy:** 90% Pass (9/10)
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+**Key Observations:**
+1. **High Factual Accuracy**: For direct historical and scientific questions (e.g., Apollo missions, James Webb Telescope), the model achieved perfect scores (5/5) in both relevance and groundedness.
+2. **Handling Complex Multi-hop/Follow-ups**: The query rewriting effectively contextualized ambiguous follow-up questions (e.g., "Tell me about its engine" successfully linked to Starship context).
+3. **Out-of-Scope Handling**: In test case #10 ("What is the capital of France?"), the system rightly refused to answer because it wasn't in the provided space exploration context. The LLM-as-judge gave this a 1/5, highlighting an interesting edge case where "refusal to answer" is penalized by a generic judge prompt, even though it's the *correct* behavior for a strict closed-domain RAG system.
+4. **Temporal Hallucinations**: In test case #8 regarding Voyager 1, the model scored lower on groundedness (2/5) because it discussed future anticipated events as if they had already occurred. This indicates that while the context retrieval was relevant, the LLM occasionally conflated current dates with projected timelines in the retrieved Wikipedia articles.
