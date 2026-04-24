@@ -1,0 +1,53 @@
+[
+  {
+    "id": 1,
+    "question": "Who was the first person to walk on the moon?",
+    "expectedTopics": ["Neil Armstrong", "Apollo 11"]
+  },
+  {
+    "id": 2,
+    "question": "What is the Artemis program?",
+    "expectedTopics": ["NASA", "Moon", "Lunar exploration"]
+  },
+  {
+    "id": 3,
+    "question": "How many Apollo missions landed on the moon?",
+    "expectedTopics": ["6", "six"]
+  },
+  {
+    "id": 4,
+    "question": "What is SpaceX's Starship designed for?",
+    "expectedTopics": ["Mars", "Moon", "Deep space"]
+  },
+  {
+    "id": 5,
+    "question": "What is the mission of the James Webb Space Telescope?",
+    "expectedTopics": ["Infrared", "First stars", "Exoplanets"]
+  },
+  {
+    "id": 6,
+    "question": "Who was Yuri Gagarin?",
+    "expectedTopics": ["First human in space", "Vostok 1", "Soviet Union"]
+  },
+  {
+    "id": 7,
+    "question": "What is the International Space Station (ISS)?",
+    "expectedTopics": ["Modular space station", "Low Earth orbit"]
+  },
+  {
+    "id": 8,
+    "question": "What happened to the Voyager 1 probe?",
+    "expectedTopics": ["Interstellar space", "NASA"]
+  },
+  {
+    "id": 9,
+    "question": "Tell me about its engine.",
+    "context": "Follow-up to Falcon 9",
+    "expectedTopics": ["Merlin engine", "RP-1", "Liquid oxygen"]
+  },
+  {
+    "id": 10,
+    "question": "What is the capital of France?",
+    "expectedTopics": ["Out of scope", "don't have enough information"]
+  }
+]

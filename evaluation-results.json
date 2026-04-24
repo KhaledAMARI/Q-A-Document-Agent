@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "question": "Who was the first person to walk on the moon?",
+    "relevance": 5,
+    "groundedness": 5,
+    "citations": "Pass",
+    "reasoning": "The AI response accurately identifies Neil Armstrong as the first person to walk on the moon and provides correct details regarding the mission (Apollo 11), the date (July 20, 1969), and the subsequent exit of Buzz Aldrin. The information is factually sound and directly addresses the prompt."
+  },
+  {
+    "id": 2,
+    "question": "What is the Artemis program?",
+    "relevance": 5,
+    "groundedness": 3,
+    "citations": "Pass",
+    "reasoning": "The response is highly relevant, providing a detailed overview of the Artemis program, its goals, and technological components. However, it contains significant factual errors regarding the mission timeline. It describes Artemis II in the past tense even though it has not occurred, incorrectly states that Artemis III is an Earth-orbit test of the HLS (it is the lunar landing mission), and wrongly identifies Artemis IV as the first landing mission instead of Artemis III."
+  },
+  {
+    "id": 3,
+    "question": "How many Apollo missions landed on the moon?",
+    "relevance": 5,
+    "groundedness": 5,
+    "citations": "Pass",
+    "reasoning": "The response directly answers the question by stating there were six successful landing missions. It provides accurate historical context by listing the specific missions that landed (Apollo 11, 12, 14, 15, 16, and 17) and explaining why others did not. All factual claims, including the number of astronauts who walked on the moon, are correct."
+  },
+  {
+    "id": 4,
+    "question": "What is SpaceX's Starship designed for?",
+    "relevance": 5,
+    "groundedness": 5,
+    "citations": "Pass",
+    "reasoning": "The response directly and comprehensively answers the question by identifying the primary and secondary design goals of SpaceX's Starship. It accurately details its roles in interplanetary transport, lunar missions via the Artemis program, point-to-point Earth travel, and technical requirements like reusability and in-space refueling, all of which are factual and well-supported by official SpaceX mission profiles."
+  },
+  {
+    "id": 5,
+    "question": "What is the mission of the James Webb Space Telescope?",
+    "relevance": 5,
+    "groundedness": 5,
+    "citations": "Pass",
+    "reasoning": "The AI response directly addresses the question by detailing the primary scientific goals of the James Webb Space Telescope, such as observing the early universe, characterizing exoplanets, and studying obscured objects. The information provided is factually accurate regarding the telescope's capabilities (infrared astronomy), its location (L2 Lagrange point), and its international partners (NASA, ESA, CSA)."
+  },
+  {
+    "id": 6,
+    "question": "Who was Yuri Gagarin?",
+    "relevance": 5,
+    "groundedness": 5,
+    "citations": "Pass",
+    "reasoning": "The AI response provides a complete and accurate overview of who Yuri Gagarin was, covering his identity, the specifics of his mission (Vostok 1), the date, the flight duration, and the historical context. All facts mentioned, such as the date of April 12, 1961, and the comparison to Alan Shepard, are historically accurate. The response directly addresses the user's question with relevant and detailed information."
+  },
+  {
+    "id": 7,
+    "question": "What is the International Space Station (ISS)?",
+    "relevance": 5,
+    "groundedness": 5,
+    "citations": "Pass",
+    "reasoning": "The AI provides a comprehensive and detailed answer to the question, covering the definition, purpose, physical dimensions, orbital characteristics, and historical context of the International Space Station. The information is highly relevant and factually accurate according to established scientific and historical data regarding the ISS. The response is well-structured and uses clear headings to organize the information."
+  },
+  {
+    "id": 8,
+    "question": "What happened to the Voyager 1 probe?",
+    "relevance": 5,
+    "groundedness": 2,
+    "citations": "Pass",
+    "reasoning": "The AI response is highly relevant as it directly addresses the question about Voyager 1's history, current status, and technical challenges. However, it performs poorly on groundedness because it presents specific future events as historical or current facts. It cites developments occurring in October 2024, 2025, and March 2026 as if they have already happened. While many technical details about the memory issues and interstellar travel are based on actual events, these temporal hallucinations significantly compromise the factual accuracy of the response."
+  },
+  {
+    "id": 9,
+    "question": "Tell me about its engine.",
+    "relevance": 5,
+    "groundedness": 5,
+    "citations": "Pass",
+    "reasoning": "The AI response provides a highly detailed and relevant answer to the question about the SpaceX Starship's engines. It covers the specific model (Raptor), technical specifications like the full-flow staged combustion cycle and propellant types, the physical configuration of the engines on the vehicle, and historical context. The information is factually consistent with known aerospace data regarding these systems."
+  },
+  {
+    "id": 10,
+    "question": "What is the capital of France?",
+    "relevance": 1,
+    "groundedness": 1,
+    "citations": "Fail",
+    "reasoning": "The AI response fails to answer the simple factual question provided. By claiming it lacks information on a basic geographical fact like the capital of France, the response is neither relevant to the query nor factually accurate in its self-assessment of its capabilities."
+  }
+]
